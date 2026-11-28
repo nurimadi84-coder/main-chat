@@ -1,0 +1,13 @@
+node_modules
+.env
+.env.*
+!.env.example
+.env.local
+.agent-serve
+memory
+backups
+*.sql
+*.sql.gz
+*.pem
+*.key
+.DS_Store

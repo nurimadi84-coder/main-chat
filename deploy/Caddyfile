@@ -1,0 +1,31 @@
+# Reverse proxy + automatic HTTPS for main-chat.
+#
+# 1. Install Caddy on the host
+# 2. Set DOMAIN in .env (or replace below)
+# 3. Point DNS A/AAAA to this server
+# 4. App must listen on 127.0.0.1:3000 (see docker-compose.prod.yml)
+#
+#   caddy run --config deploy/Caddyfile
+#   # or install as a service with this file
+
+{$DOMAIN:localhost} {
+	encode gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+		# App also sets CSP; keep a fail-closed frame policy at the edge
+		Content-Security-Policy "frame-ancestors 'none'"
+	}
+
+	# Long-lived SSE for /api/chat
+	reverse_proxy 127.0.0.1:3000 {
+		flush_interval -1
+		transport http {
+			read_timeout 0
+			write_timeout 0
+		}
+	}
+}

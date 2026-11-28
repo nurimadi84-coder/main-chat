@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.env
+.env.local
+.git
+.gitignore
+.agent-serve
+memory
+Dockerfile
+docker-compose.yml
+.dockerignore

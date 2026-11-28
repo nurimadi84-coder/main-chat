@@ -1,0 +1,38 @@
+# Production overlay. Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Secrets live in .env (never commit). Terminate TLS with Caddy/Nginx on the host;
+# this overlay binds the app to loopback and tightens defaults.
+
+services:
+  db:
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    mem_limit: 1536m
+
+  main-chat:
+    # Loopback only — reverse proxy (Caddy) terminates HTTPS
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      COOKIE_SECURE: "1"
+      TRUST_PROXY: "1"
+      ALLOW_REGISTER: ${ALLOW_REGISTER:-first}
+      CRITIC_MODE: ${CRITIC_MODE:-facts}
+      WORKERS: ${WORKERS:-2}
+      CHAT_CONCURRENCY: ${CHAT_CONCURRENCY:-30}
+      CHAT_QUEUE: ${CHAT_QUEUE:-60}
+      CHAT_QUEUE_WAIT_MS: ${CHAT_QUEUE_WAIT_MS:-15000}
+      CHAT_HISTORY_LIMIT: ${CHAT_HISTORY_LIMIT:-24}
+      PG_POOL_MAX: ${PG_POOL_MAX:-40}
+      EMBED_CONCURRENCY: ${EMBED_CONCURRENCY:-8}
+      NODE_ENV: production
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    mem_limit: 2g

@@ -1,0 +1,27 @@
+{
+  "name": "main-chat",
+  "private": true,
+  "type": "module",
+  "description": "Primary personal chat agent (OpenAI) with a Claude-like UI",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node cluster.mjs",
+    "start:single": "node server.mjs",
+    "env:ensure": "node scripts/ensure-env.mjs",
+    "verify:capacity": "node scripts/verify-capacity.mjs",
+    "verify:security": "node scripts/verify-security.mjs",
+    "verify:load": "node scripts/load-proof.mjs",
+    "verify:prompt": "node _verify_prompt_compose.mjs",
+    "bench:upsert": "node scripts/bench-upsert.mjs",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d --build",
+    "docker:prod": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "backup:db": "bash scripts/backup-db.sh"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "pg": "^8.23.1"
+  }
+}
