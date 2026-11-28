@@ -1,6 +1,29 @@
 # Main Chat
 
-Личный чат-агент (Main + Internet Consult + Critic) с Postgres/pgvector, аккаунтами и долговременной памятью.
+Личный чат-агент (**Main** + **Internet Consult** + **Critic**) с Postgres/pgvector, аккаунтами и долговременной памятью.
+
+Репозиторий: [github.com/nurimadi84-coder/main-chat](https://github.com/nurimadi84-coder/main-chat)
+
+## Отчёты (сдача)
+
+| Отчёт | Файл |
+|-------|------|
+| Безопасность (базовый уровень) | [security_report.md](./security_report.md) |
+| Нагрузка (100–300 юзеров, пик 10–30 RPS) | [load_report.md](./load_report.md) |
+| Надёжность / готовность к серверу | [production_report.md](./production_report.md) |
+| Агенты (Consult + Critic) | [agents_report.md](./agents_report.md) |
+| RAG / семантическая память | [rag_report.md](./rag_report.md) |
+
+Проверки перед сдачей:
+
+```bash
+npm run verify:security
+npm run verify:capacity
+npm run verify:prompt
+npm run verify:load          # нужен запущенный docker compose
+```
+
+> Секреты (`AI_API_KEY`, пароль БД) только в локальном `.env` — в git не коммитятся. Шаблон: `.env.example`.
 
 ## Быстрый старт (локально)
 
@@ -71,8 +94,11 @@ docker compose down          # остановить
 | `COOKIE_SECURE` | `1` за HTTPS |
 | `TRUST_PROXY` | `1` за Caddy/Nginx |
 | `CRITIC_MODE` | `always` \| `facts` \| `off` (прод: `facts`) |
-| `CHAT_CONCURRENCY` | макс. одновременных `/api/chat` (дефолт 20) |
-| `PG_POOL_MAX` | размер пула Postgres (дефолт 25) |
+| `WORKERS` | число процессов cluster (прод: `2`) |
+| `CHAT_CONCURRENCY` | макс. одновременных `/api/chat` на воркер (прод: `30`) |
+| `CHAT_QUEUE` | очередь ожидания слота (прод: `60`) |
+| `PG_POOL_MAX` | размер пула Postgres на воркер (прод: `40`) |
+| `EMBED_CONCURRENCY` | параллельные embedding-запросы (прод: `8`) |
 | `MEMORY` | семантическая память pgvector |
 
 Полный список — в `.env.example`.
@@ -136,10 +162,11 @@ docker compose restart main-chat
 ## Структура
 
 ```
-server.mjs          HTTP API + SSE
-lib/                db, auth, memory, orchestrator, rate-limit
-agents/             промпты Main / Consult / Critic
-ui/                 одностраничный клиент
-deploy/Caddyfile    HTTPS reverse proxy
-scripts/            ensure-env, backup-db
+server.mjs / cluster.mjs   HTTP API + SSE / multi-worker entry
+lib/                       db, auth, memory, orchestrator, admission, rate-limit
+agents/                    промпты Main / Consult / Critic
+ui/                        одностраничный клиент
+deploy/Caddyfile           HTTPS reverse proxy
+scripts/                   ensure-env, backup, verify-*, load-proof
+*_report.md                отчёты по сдаче
 ```
